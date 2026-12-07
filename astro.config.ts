@@ -12,6 +12,8 @@ if (!process.env.SITE_URL && process.argv.includes('build')) {
 export default defineConfig({
   site,
   trailingSlash: 'always',
+  // Emit every asset as a file (no data: URIs), so the strict Content-Security-Policy in nginx.conf holds.
+  vite: { build: { assetsInlineLimit: 0 } },
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/404'),
