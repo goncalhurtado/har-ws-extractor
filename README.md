@@ -3,6 +3,8 @@
 **See every frame your WebSocket sent and received, untruncated.**
 A small browser tool for debugging apps that stream over WebSockets.
 
+**Try it: [har-ws-extractor.goncal.dev](https://har-ws-extractor.goncal.dev)**
+
 ![Timeline of WebSocket frames loaded from a HAR file](docs/timeline.png)
 
 ## Why
