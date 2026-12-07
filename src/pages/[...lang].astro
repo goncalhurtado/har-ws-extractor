@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Tool from '../components/Tool.astro';
+import { DEFAULT_LANG, type Lang } from '../i18n/languages';
+import { langs } from '../i18n';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({
+    params: { lang: lang === DEFAULT_LANG ? undefined : lang },
+    props: { lang },
+  }));
+}
+
+const { lang } = Astro.props as { lang: Lang };
+---
+<Layout lang={lang}>
+  <Tool lang={lang} />
+</Layout>

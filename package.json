@@ -1,0 +1,24 @@
+{
+  "name": "har-ws-extractor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read, filter and copy every WebSocket frame from a Chrome HAR file. Runs in the browser.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run i18n:check && astro build",
+    "preview": "astro preview",
+    "i18n:check": "node scripts/check-i18n.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "astro": "^7.4.14",
+    "flag-icons": "^7.6.0"
+  }
+}

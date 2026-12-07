@@ -1,0 +1,156 @@
+---
+import { LANGUAGES, type Lang } from '../i18n/languages';
+import { dictionaries, langs, langPath, useTranslations } from '../i18n';
+import { FLAGS } from '../i18n/flags';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const repo = 'https://github.com/goncalhurtado/har-ws-extractor';
+
+// The headline is drawn as the frames of a stream: one word per frame.
+const words = t('hero.title').split(' ');
+const steps = ['steps.one', 'steps.two', 'steps.three'];
+---
+<header class="bar wrap">
+  <a class="brand" href={`${base}${langPath(lang)}`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5" /></svg>
+    HAR WebSocket Extractor
+  </a>
+  <nav class="bar-links" aria-label={t('nav.language')}>
+    <details class="lang" id="langMenu">
+      <summary aria-label={t('nav.language')} title={t('nav.language')}>
+        <img src={FLAGS[lang]} alt="" width="20" height="15">
+        <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
+      </summary>
+      <ul>
+        {langs.map((l) => (
+          <li>
+            <a href={`${base}${langPath(l)}`} hreflang={l} lang={l} aria-current={l === lang ? 'page' : undefined}>
+              <img src={FLAGS[l]} alt="" width="20" height="15">
+              {LANGUAGES[l].name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+    <a class="source" href={repo} rel="noopener">{t('nav.source')}</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro wrap" id="intro">
+    <h1 class="stream-title" aria-label={t('hero.title')}>
+      {words.map((w, i) => (
+        <span class="frame" style={`--i:${i}`} aria-hidden="true"><span class="frame-n">{i + 1}</span>{w}</span>
+      ))}
+    </h1>
+    <p class="lead">{t('hero.lead')}</p>
+
+    <div class="drop" id="dropzone">
+      <div class="drop-row">
+        <p class="drop-title">{t('drop.title')}</p>
+        <div class="drop-actions">
+          <label class="btn btn-main" for="fileInput">{t('drop.choose')}</label>
+          <input type="file" id="fileInput" accept=".har,.json,application/json" class="visually-hidden">
+          <button type="button" class="btn" id="pasteBtn">{t('drop.paste')}</button>
+          <button type="button" class="btn btn-quiet" id="sampleBtn">{t('drop.sample')}</button>
+        </div>
+      </div>
+      <div class="paste" id="pasteBox" hidden>
+        <textarea id="pasteArea" spellcheck="false" placeholder={t('drop.pastePlaceholder')} aria-label={t('drop.pastePlaceholder')}></textarea>
+        <div class="paste-actions">
+          <button type="button" class="btn btn-main" id="parsePasteBtn">{t('drop.parse')}</button>
+          <button type="button" class="btn btn-quiet" id="cancelPasteBtn">{t('drop.cancel')}</button>
+        </div>
+      </div>
+      <p class="drop-msg" id="loaderMessage" role="status" hidden></p>
+    </div>
+    <p class="privacy">{t('hero.privacy')}</p>
+  </section>
+
+  <section class="how wrap" id="steps" aria-labelledby="stepsTitle">
+    <h2 id="stepsTitle">{t('steps.title')}</h2>
+    <ol>
+      {steps.map((key) => <li set:html={t(key)} />)}
+    </ol>
+  </section>
+
+  <section class="workspace wrap" id="workspace" hidden>
+    <div class="ws-head">
+      <p class="ws-file"><strong id="fileName"></strong> <span id="stats"></span></p>
+      <button type="button" class="btn btn-quiet" id="resetBtn">{t('ws.reset')}</button>
+    </div>
+
+    <div class="filters">
+      <div class="filter" id="connControl" hidden>
+        <label for="connSelect">{t('ws.connection')}</label>
+        <select id="connSelect"></select>
+      </div>
+      <div class="filter">
+        <span class="filter-label" id="dirLabel">{t('ws.direction')}</span>
+        <div class="seg" id="dirSwitch" role="group" aria-labelledby="dirLabel">
+          <button type="button" data-dir="receive"><i class="dot dot-recv"></i>{t('ws.dir.receive')}</button>
+          <button type="button" data-dir="send"><i class="dot dot-send"></i>{t('ws.dir.send')}</button>
+          <button type="button" data-dir="all">{t('ws.dir.all')}</button>
+        </div>
+      </div>
+      <div class="filter">
+        <label for="typePath">{t('ws.typeField')}</label>
+        <input id="typePath" spellcheck="false" autocomplete="off" aria-describedby="fieldsHint">
+      </div>
+      <div class="filter">
+        <label for="textPath">{t('ws.textField')}</label>
+        <input id="textPath" spellcheck="false" autocomplete="off" aria-describedby="fieldsHint">
+      </div>
+      <p class="hint" id="fieldsHint">{t('ws.fieldsHint')}</p>
+      <div class="filter filter-wide">
+        <span class="filter-label">
+          {t('ws.types')}
+          <button type="button" class="link" id="typesAll">{t('ws.typesAll')}</button>
+          <button type="button" class="link" id="typesNone">{t('ws.typesNone')}</button>
+        </span>
+        <div class="chips" id="typeChips"></div>
+      </div>
+    </div>
+
+    <div class="out">
+      <div class="out-bar">
+        <div class="tabs" role="tablist" id="tabs">
+          <button type="button" role="tab" data-view="timeline">{t('view.timeline')}</button>
+          <button type="button" role="tab" data-view="text">{t('view.text')}</button>
+          <button type="button" role="tab" data-view="json">{t('view.json')}</button>
+          <button type="button" role="tab" data-view="raw">{t('view.raw')}</button>
+        </div>
+        <div class="out-actions">
+          <button type="button" class="btn btn-sm" id="copyBtn">{t('action.copy')}</button>
+          <button type="button" class="btn btn-sm" id="downloadBtn">{t('action.download')}</button>
+        </div>
+      </div>
+      <div class="text-opts" id="textOptions" hidden>
+        <label for="textTypeSelect">{t('text.from')}</label>
+        <select id="textTypeSelect"></select>
+        <span id="textSummary"></span>
+      </div>
+      <div class="out-body" id="output" role="tabpanel"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <span>{t('footer.license')}</span>
+  <a href={`${repo}#adding-a-language`} rel="noopener">{t('footer.translate')}</a>
+</footer>
+
+<a class="gh-corner" href={repo} rel="noopener" aria-label={t('nav.github')} title={t('nav.github')}>
+  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+</a>
+
+<div class="drag-overlay" id="dragOverlay" hidden><span>{t('drop.overlay')}</span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="i18n-dict" set:html={JSON.stringify({ ...dictionaries.en, ...dictionaries[lang] })} />
+<script>
+  import '../scripts/tool.js';
+</script>

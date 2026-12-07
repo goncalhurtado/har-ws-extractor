@@ -1,0 +1,58 @@
+---
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { DEFAULT_LANG, LANGUAGES, type Lang } from '../i18n/languages';
+import { langs, langPath, useTranslations } from '../i18n';
+
+interface Props { lang: Lang; noindex?: boolean }
+const { lang, noindex = false } = Astro.props;
+const t = useTranslations(lang);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const url = (l: Lang) => new URL(base + langPath(l), Astro.site).href;
+const canonical = url(lang);
+const repo = 'https://github.com/goncalhurtado/har-ws-extractor';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'HAR WebSocket Extractor',
+  url: canonical,
+  description: t('meta.description'),
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any (web browser)',
+  inLanguage: lang,
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  codeRepository: repo,
+};
+---
+<!DOCTYPE html>
+<html lang={lang}>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{t('meta.title')}</title>
+  <meta name="description" content={t('meta.description')}>
+  {noindex ? <meta name="robots" content="noindex"> : (
+    <>
+      <link rel="canonical" href={canonical}>
+      {langs.map((l) => <link rel="alternate" hreflang={l} href={url(l)}>)}
+      <link rel="alternate" hreflang="x-default" href={url(DEFAULT_LANG)}>
+    </>
+  )}
+  <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`}>
+  <link rel="sitemap" href={`${base}sitemap-index.xml`}>
+  <meta name="theme-color" content="#141826">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content={t('meta.title')}>
+  <meta property="og:description" content={t('meta.description')}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:locale" content={LANGUAGES[lang].ogLocale}>
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</head>
+<body>
+  <slot />
+</body>
+</html>
